@@ -52,6 +52,7 @@ MINDCARE_API_URL=http://127.0.0.1:8000 python3 mobile_app/main.py
 
 ### 3. ऑटोमेटेड टेस्ट्स चलाएं
 ```bash
+pip install -r backend/requirements.txt -r tests/requirements.txt
 python3 -m unittest discover -s tests -v
 ```
 

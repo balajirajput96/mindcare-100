@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       build_android:
-        description: "Build Android APK/AAB with Buildozer"
+        description: "Build Android AAB with Buildozer"
         required: false
         default: "false"
 
@@ -20,8 +20,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install backend dependencies
-        run: pip install -r backend/requirements.txt
+      - name: Install backend and test dependencies
+        run: pip install -r backend/requirements.txt -r tests/requirements.txt
       - name: Run automated tests
         run: python -m unittest discover -s tests -v
 
@@ -37,12 +37,13 @@ jobs:
       - name: Install Android & Buildozer system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+          sudo apt-get install -y build-essential git zip unzip patch openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
           pip install --upgrade pip
-          pip install buildozer cython==0.29.36
+          pip install "buildozer>=1.5.0" "cython==0.29.36" "setuptools<70"
       - name: Build Android release AAB
         working-directory: mobile_app
-        run: yes | buildozer android release
+        run: |
+          python -c "import subprocess, sys; p = subprocess.run(['buildozer', '-v', 'android', 'release'], input=b'y\n' * 200); sys.exit(p.returncode)"
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
         with:
