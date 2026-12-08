@@ -34,12 +34,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
       - name: Install Android & Buildozer system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential git zip unzip patch openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+          sudo apt-get install -y build-essential git zip unzip patch autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
           pip install --upgrade pip
           pip install "buildozer>=1.5.0" "cython==0.29.36" "setuptools<70"
+      - name: Pre-install stable Android SDK 34 & Build-Tools 34.0.0
+        run: |
+          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_DIR"
+          curl -sSL https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip -o "$SDK_DIR/cmdline.zip"
+          unzip -q -o "$SDK_DIR/cmdline.zip" -d "$SDK_DIR"
+          rm -f "$SDK_DIR/cmdline.zip"
+          python - << 'PY'
+          import os, subprocess
+          sdk = os.path.join(os.environ["HOME"], ".buildozer/android/platform/android-sdk")
+          mgr = os.path.join(sdk, "tools/bin/sdkmanager")
+          subprocess.run([mgr, f"--sdk_root={sdk}", "--licenses"], input=b"y\n" * 100, check=True)
+          subprocess.run([mgr, f"--sdk_root={sdk}", "platform-tools", "platforms;android-34", "build-tools;34.0.0"], input=b"y\n" * 50, check=True)
+          PY
       - name: Build Android release AAB
         working-directory: mobile_app
         run: |
