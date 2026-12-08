@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ app_name }} — Online Psychologist &amp; Therapist (₹{{ session_price_inr }})</title>
+  <style>
+    :root {
+      --bg: #f4f8f7;
+      --surface: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #f59e0b;
+      --text: #132a27;
+      --muted: #556b68;
+      --border: #d9e6e4;
+      --danger: #b91c1c;
+      --ok: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%);
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .pill {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px; }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 780px) { .hero { grid-template-columns: 1fr; } }
+    .hero h1 { margin: 0 0 8px; font-size: 1.75rem; color: var(--primary-dark); }
+    .hero p { margin: 0 0 14px; color: var(--muted); }
+    .price-box {
+      background: #ecfdf5;
+      border: 1px dashed var(--primary);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+    }
+    .price-amount { font-size: 2.2rem; font-weight: 800; color: var(--primary); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 0.92rem;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #fff; color: var(--primary-dark); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #f0fdfa; }
+    .btn-amber { background: var(--accent); color: #1f2937; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #ccfbf1;
+      color: #0f766e;
+    }
+    .badge-paid { background: #dcfce7; color: var(--ok); }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .hidden { display: none !important; }
+    .msg-banner {
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-weight: 500;
+    }
+    .msg-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .msg-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .slot-chip {
+      display: inline-block;
+      padding: 5px 10px;
+      margin: 3px 4px 3px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      background: #f8fafc;
+    }
+    .slot-chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .chat-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      max-height: 260px;
+      overflow-y: auto;
+      background: #f8fbfa;
+      margin-bottom: 10px;
+    }
+    .chat-msg { margin-bottom: 8px; padding: 8px 10px; border-radius: 8px; background: #fff; border: 1px solid #e5eeec; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 14px; text-align: center; }
+    .stat-val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    footer { text-align: center; color: var(--muted); padding: 20px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <span>{{ app_name }}</span>
+        <span class="pill">₹{{ session_price_inr }} / Session</span>
+      </div>
+      <div class="nav-actions" id="nav-actions">
+        <span id="user-badge" class="pill hidden"></span>
+        <button class="btn btn-secondary" onclick="showTab('browse')">Explore Therapists</button>
+        <button class="btn btn-amber" id="auth-open-btn" onclick="showTab('auth')">Login / Register</button>
+        <button class="btn btn-secondary hidden" id="dashboard-nav-btn" onclick="showTab('dashboard')">My Dashboard</button>
+        <button class="btn btn-secondary hidden" id="bookings-nav-btn" onclick="showTab('bookings')">My Sessions</button>
+        <button class="btn btn-secondary hidden" id="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="global-alert" class="msg-banner hidden"></div>
+
+    <section class="hero">
+      <div>
+        <h1>ऑनलाइन Psychologist &amp; Therapist कंसल्टेशन — सिर्फ़ ₹{{ session_price_inr }}</h1>
+        <p>
+          कोई भी Psychologist और Therapist यहाँ लॉग इन करके अपना खुद का अकाउंट बना सकता है।
+          क्लाइंट सीधे ऑनलाइन जुड़कर सिर्फ़ ₹{{ session_price_inr }} में 1-ऑन-1 सेशन बुक कर सकते हैं और चैट/वीडियो से बात कर सकते हैं।
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" onclick="showTab('browse')">थेरेपिस्ट देखें (Book ₹{{ session_price_inr }})</button>
+          <button class="btn btn-secondary" onclick="openTherapistSignup()">Psychologist / Therapist अकाउंट बनाएं</button>
+        </div>
+      </div>
+      <div class="price-box">
+        <div style="font-weight:700; color:var(--primary-dark);">Fixed Platform Session Price</div>
+        <div class="price-amount">₹{{ session_price_inr }}</div>
+        <div style="font-size:0.86rem; color:var(--muted);">
+          Payment Mode: <strong>{{ payment_mode | upper }}</strong><br/>
+          ऑनलाइन चैट + वीडियो रूम लिंक शामिल
+        </div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-btn-browse" onclick="showTab('browse')">Psychologists &amp; Therapists</button>
+      <button class="tab-btn" id="tab-btn-auth" onclick="showTab('auth')">Login / Signup</button>
+      <button class="tab-btn hidden" id="tab-btn-dashboard" onclick="showTab('dashboard')">Therapist Dashboard</button>
+      <button class="tab-btn hidden" id="tab-btn-bookings" onclick="showTab('bookings')">Bookings &amp; Chat</button>
+    </div>
+
+    <!-- Browse Therapists -->
+    <section id="tab-browse">
+      <div class="search-bar">
+        <input id="search-q" type="text" placeholder="नाम, Anxiety, Stress, Relationship आदि खोजें..." style="flex:2; min-width:220px;" />
+        <input id="search-lang" type="text" placeholder="Language (e.g. Hindi, English)" style="flex:1; min-width:160px;" />
+        <button class="btn" onclick="loadTherapists()">Search</button>
+      </div>
+      <div id="therapist-list" class="grid"></div>
+    </section>
+
+    <!-- Booking Modal Card -->
+    <section id="booking-panel" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">₹{{ session_price_inr }} सेशन बुक करें — <span id="book-therapist-name"></span></h3>
+        <button class="btn btn-secondary" onclick="closeBookingPanel()">Close</button>
+      </div>
+      <p id="book-therapist-meta" style="color:var(--muted); margin:6px 0 12px;"></p>
+      <div class="field">
+        <label>तारीख चुनें (Session Date)</label>
+        <input type="date" id="book-date" />
+      </div>
+      <div class="field">
+        <label>टाइम स्लॉट चुनें (Select Time Slot)</label>
+        <div id="book-slots"></div>
+      </div>
+      <div class="field">
+        <label>अपनी समस्या संक्षेप में लिखें (Optional Concern Note)</label>
+        <textarea id="book-note" rows="2" placeholder="जैसे: Stress, Sleep issues, Career anxiety..."></textarea>
+      </div>
+      <button class="btn" onclick="submitBooking()">Proceed to Pay ₹{{ session_price_inr }}</button>
+    </section>
+
+    <!-- Auth Section -->
+    <section id="tab-auth" class="hidden">
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+        <div class="card">
+          <h3>लॉग इन करें (Login)</h3>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="login-email" placeholder="doctor@example.com" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="login-password" placeholder="••••••" />
+          </div>
+          <button class="btn" onclick="handleLogin()">Login</button>
+        </div>
+
+        <div class="card">
+          <h3>नया अकाउंट बनाएं (Register)</h3>
+          <div class="field">
+            <label>Account Type (आप कौन हैं?)</label>
+            <select id="reg-role" onchange="toggleTherapistFields()">
+              <option value="therapist">Psychologist / Therapist (₹100/Session अकाउंट)</option>
+              <option value="client">Client / User (₹100 सेशन बुक करने के लिए)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" id="reg-name" placeholder="Dr. Ananya Sharma" />
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="reg-email" placeholder="name@example.com" />
+          </div>
+          <div class="field">
+            <label>Phone (Optional)</label>
+            <input type="text" id="reg-phone" placeholder="+91 98XXXXXXXX" />
+          </div>
+          <div class="field">
+            <label>Password (min 6 chars)</label>
+            <input type="password" id="reg-password" placeholder="Minimum 6 characters" />
+          </div>
+          <div id="therapist-reg-fields">
+            <div class="field">
+              <label>Title / Designation</label>
+              <input type="text" id="reg-title" value="Clinical Psychologist" />
+            </div>
+            <div class="field">
+              <label>Specialization</label>
+              <input type="text" id="reg-spec" value="Anxiety, Stress, Depression, Relationship" />
+            </div>
+            <div class="field">
+              <label>Qualification</label>
+              <input type="text" id="reg-qual" value="M.Phil Clinical Psychology" />
+            </div>
+            <div class="field">
+              <label>Experience (Years)</label>
+              <input type="number" id="reg-exp" value="3" min="0" max="60" />
+            </div>
+            <div class="field">
+              <label>Languages</label>
+              <input type="text" id="reg-lang" value="Hindi, English" />
+            </div>
+            <div class="field">
+              <label>Bio</label>
+              <textarea id="reg-bio" rows="2" placeholder="अपने अनुभव और काउंसलिंग शैली के बारे में लिखें..."></textarea>
+            </div>
+          </div>
+          <button class="btn" onclick="handleRegister()">Create Account</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Therapist Dashboard -->
+    <section id="tab-dashboard" class="hidden">
+      <div class="stats-grid" id="therapist-stats"></div>
+      <div class="card">
+        <h3>मेरी Psychologist / Therapist प्रोफ़ाइल (Session Fee Fixed: ₹{{ session_price_inr }})</h3>
+        <div class="grid">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" id="prof-name" />
+          </div>
+          <div class="field">
+            <label>Title</label>
+            <input type="text" id="prof-title" />
+          </div>
+          <div class="field">
+            <label>Qualification</label>
+            <input type="text" id="prof-qual" />
+          </div>
+          <div class="field">
+            <label>Experience (Years)</label>
+            <input type="number" id="prof-exp" min="0" max="60" />
+          </div>
+          <div class="field">
+            <label>Languages</label>
+            <input type="text" id="prof-lang" />
+          </div>
+          <div class="field">
+            <label>Online Availability</label>
+            <select id="prof-avail">
+              <option value="true">Online &amp; Accepting ₹{{ session_price_inr }} Bookings</option>
+              <option value="false">Temporarily Offline</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Specialization</label>
+          <input type="text" id="prof-spec" />
+        </div>
+        <div class="field">
+          <label>Time Slots (comma separated, e.g. 10:00 AM, 11:30 AM, 04:00 PM)</label>
+          <input type="text" id="prof-slots" />
+        </div>
+        <div class="field">
+          <label>Bio</label>
+          <textarea id="prof-bio" rows="2"></textarea>
+        </div>
+        <button class="btn" onclick="saveTherapistProfile()">Save Profile</button>
+      </div>
+      <div class="card">
+        <h3>आए हुए सेशन और बुकिंग्स (Client Bookings)</h3>
+        <div id="therapist-bookings"></div>
+      </div>
+    </section>
+
+    <!-- Client Bookings & Chat -->
+    <section id="tab-bookings" class="hidden">
+      <div class="card">
+        <h3>मेरे बुक्ड सेशन (My ₹{{ session_price_inr }} Sessions)</h3>
+        <div id="my-bookings-list"></div>
+      </div>
+    </section>
+
+    <!-- In-session Chat Panel -->
+    <section id="chat-panel" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">Session Chat — Booking #<span id="chat-booking-id"></span></h3>
+        <button class="btn btn-secondary" onclick="closeChatPanel()">Close</button>
+      </div>
+      <p id="chat-meeting-info" style="margin:8px 0;"></p>
+      <div id="chat-messages" class="chat-box"></div>
+      <div style="display:flex; gap:8px;">
+        <input id="chat-input" type="text" placeholder="मैसेज लिखें..." />
+        <button class="btn" onclick="sendChatMessage()">Send</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    {{ app_name }} • Fixed ₹{{ session_price_inr }} Therapy Sessions •
+    <a href="/privacy-policy">Privacy Policy</a> •
+    <a href="/docs">API Docs</a>
+  </footer>
+
+  <script>
+    const TOKEN_KEY = "mindcare100_token";
+    const USER_KEY = "mindcare100_user";
+    const THERAPISTS_BY_ID = {};
+    const BOOKINGS_BY_ID = {};
+    let selectedTherapist = null;
+    let selectedSlot = "";
+    let activeChatBookingId = null;
+
+    function getToken() { return localStorage.getItem(TOKEN_KEY) || ""; }
+    function getUser() {
+      try { return JSON.parse(localStorage.getItem(USER_KEY) || "null"); }
+      catch { return null; }
+    }
+
+    function showAlert(msg, isError = false) {
+      const el = document.getElementById("global-alert");
+      el.textContent = msg;
+      el.className = "msg-banner " + (isError ? "msg-err" : "msg-ok");
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 5000);
+    }
+
+    async function api(path, options = {}) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      const token = getToken();
+      if (token) headers["Authorization"] = "Bearer " + token;
+      const resp = await fetch(path, { ...options, headers });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.detail || "Request failed (" + resp.status + ")");
+      return data;
+    }
+
+    function showTab(tab) {
+      ["browse", "auth", "dashboard", "bookings"].forEach((t) => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("tab-btn-" + t);
+        if (btn) btn.classList.toggle("active", t === tab);
+      });
+      if (tab === "browse") loadTherapists();
+      if (tab === "dashboard") loadTherapistDashboard();
+      if (tab === "bookings") loadMyBookings();
+    }
+
+    function openTherapistSignup() {
+      document.getElementById("reg-role").value = "therapist";
+      toggleTherapistFields();
+      showTab("auth");
+    }
+
+    function toggleTherapistFields() {
+      const isTherapist = document.getElementById("reg-role").value === "therapist";
+      document.getElementById("therapist-reg-fields").classList.toggle("hidden", !isTherapist);
+    }
+
+    function refreshNav() {
+      const user = getUser();
+      const loggedIn = Boolean(user && getToken());
+      document.getElementById("auth-open-btn").classList.toggle("hidden", loggedIn);
+      document.getElementById("logout-btn").classList.toggle("hidden", !loggedIn);
+      document.getElementById("user-badge").classList.toggle("hidden", !loggedIn);
+      document.getElementById("dashboard-nav-btn").classList.toggle("hidden", !(loggedIn && user.role === "therapist"));
+      document.getElementById("tab-btn-dashboard").classList.toggle("hidden", !(loggedIn && user.role === "therapist"));
+      document.getElementById("bookings-nav-btn").classList.toggle("hidden", !loggedIn);
+      document.getElementById("tab-btn-bookings").classList.toggle("hidden", !loggedIn);
+      if (loggedIn) {
+        document.getElementById("user-badge").textContent = `${user.full_name} (${user.role})`;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      refreshNav();
+      showTab("browse");
+      showAlert("Logged out successfully.");
+    }
+
+    async function handleLogin() {
+      try {
+        const data = await api("/api/v1/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            email: document.getElementById("login-email").value,
+            password: document.getElementById("login-password").value,
+          }),
+        });
+        localStorage.setItem(TOKEN_KEY, data.access_token);
+        localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+        refreshNav();
+        showAlert("Login successful!");
+        showTab(data.user.role === "therapist" ? "dashboard" : "browse");
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    async function handleRegister() {
+      try {
+        const role = document.getElementById("reg-role").value;
+        const payload = {
+          role,
+          full_name: document.getElementById("reg-name").value,
+          email: document.getElementById("reg-email").value,
+          phone: document.getElementById("reg-phone").value,
+          password: document.getElementById("reg-password").value,
+        };
+        if (role === "therapist") {
+          payload.title = document.getElementById("reg-title").value;
+          payload.specialization = document.getElementById("reg-spec").value;
+          payload.qualification = document.getElementById("reg-qual").value;
+          payload.experience_years = Number(document.getElementById("reg-exp").value || 1);
+          payload.languages = document.getElementById("reg-lang").value;
+          payload.bio = document.getElementById("reg-bio").value;
+        }
+        const data = await api("/api/v1/auth/register", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        localStorage.setItem(TOKEN_KEY, data.access_token);
+        localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+        refreshNav();
+        showAlert("Account created with ₹100 session setup!");
+        showTab(data.user.role === "therapist" ? "dashboard" : "browse");
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text == null ? "" : String(text);
+      return div.innerHTML;
+    }
+
+    async function loadTherapists() {
+      const q = encodeURIComponent(document.getElementById("search-q").value || "");
+      const lang = encodeURIComponent(document.getElementById("search-lang").value || "");
+      try {
+        const data = await api(`/api/v1/therapists?q=${q}&language=${lang}`);
+        const listEl = document.getElementById("therapist-list");
+        if (!data.therapists.length) {
+          listEl.innerHTML = `<div class="card">अभी कोई Therapist उपलब्ध नहीं है। Therapist के रूप में पहला अकाउंट बनाएं!</div>`;
+          return;
+        }
+        listEl.innerHTML = data.therapists.map((t) => {
+          THERAPISTS_BY_ID[t.id] = t;
+          return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:start; gap:8px;">
+              <div>
+                <h3 style="margin:0 0 4px;">${escapeHtml(t.full_name)}</h3>
+                <div style="font-size:0.88rem; color:var(--muted);">${escapeHtml(t.title)} • ${t.experience_years} yrs</div>
+              </div>
+              <span class="badge">₹${t.session_price_inr}</span>
+            </div>
+            <p style="margin:10px 0 6px;"><strong>Specialization:</strong> ${escapeHtml(t.specialization)}</p>
+            <p style="margin:0 0 6px; font-size:0.9rem;"><strong>Qualification:</strong> ${escapeHtml(t.qualification)}</p>
+            <p style="margin:0 0 8px; font-size:0.9rem;"><strong>Languages:</strong> ${escapeHtml(t.languages)}</p>
+            <p style="margin:0 0 12px; color:var(--muted); font-size:0.88rem;">${escapeHtml(t.bio || "Online counseling session available.")}</p>
+            <button class="btn" onclick="openBookingPanelById(${Number(t.id)})">
+              Book Session (₹${Number(t.session_price_inr)})
+            </button>
+          </div>
+        `;
+        }).join("");
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    function openBookingPanelById(therapistId) {
+      const therapist = THERAPISTS_BY_ID[therapistId];
+      if (!therapist) return;
+      openBookingPanel(therapist);
+    }
+
+    function openBookingPanel(therapist) {
+      if (!getToken()) {
+        showAlert("सेशन बुक करने के लिए कृपया पहले Login या Client Register करें।", true);
+        document.getElementById("reg-role").value = "client";
+        toggleTherapistFields();
+        showTab("auth");
+        return;
+      }
+      selectedTherapist = therapist;
+      selectedSlot = therapist.available_slots[0] || "";
+      document.getElementById("book-therapist-name").textContent = therapist.full_name;
+      document.getElementById("book-therapist-meta").textContent =
+        `${therapist.title} • ${therapist.languages} • Fee: ₹${therapist.session_price_inr}`;
+      const today = new Date().toISOString().split("T")[0];
+      document.getElementById("book-date").value = today;
+      renderSlotChips();
+      document.getElementById("booking-panel").classList.remove("hidden");
+      document.getElementById("booking-panel").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderSlotChips() {
+      const container = document.getElementById("book-slots");
+      const slots = selectedTherapist.available_slots || [];
+      container.innerHTML = slots.map((slot, idx) => `
+        <span class="slot-chip ${slot === selectedSlot ? "selected" : ""}" onclick="selectSlotByIndex(${idx})">
+          ${escapeHtml(slot)}
+        </span>
+      `).join("");
+    }
+
+    function selectSlotByIndex(idx) {
+      const slots = (selectedTherapist && selectedTherapist.available_slots) || [];
+      if (idx >= 0 && idx < slots.length) {
+        selectedSlot = slots[idx];
+        renderSlotChips();
+      }
+    }
+
+    function closeBookingPanel() {
+      document.getElementById("booking-panel").classList.add("hidden");
+    }
+
+    async function submitBooking() {
+      if (!selectedTherapist || !selectedSlot) return;
+      try {
+        const res = await api("/api/v1/bookings", {
+          method: "POST",
+          body: JSON.stringify({
+            therapist_id: selectedTherapist.id,
+            session_date: document.getElementById("book-date").value,
+            session_slot: selectedSlot,
+            concern_note: document.getElementById("book-note").value,
+          }),
+        });
+        closeBookingPanel();
+        window.location.href = res.checkout_url;
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    async function loadTherapistDashboard() {
+      try {
+        const data = await api("/api/v1/therapists/me/dashboard");
+        const p = data.profile;
+        const s = data.stats;
+        document.getElementById("therapist-stats").innerHTML = `
+          <div class="stat-card"><div class="stat-val">₹${s.session_price_inr}</div><div>Fixed Fee</div></div>
+          <div class="stat-card"><div class="stat-val">${s.total_paid_sessions}</div><div>Paid Sessions</div></div>
+          <div class="stat-card"><div class="stat-val">${s.upcoming_sessions}</div><div>Upcoming</div></div>
+          <div class="stat-card"><div class="stat-val">₹${s.total_earnings_inr}</div><div>Total Earnings</div></div>
+        `;
+        document.getElementById("prof-name").value = p.full_name;
+        document.getElementById("prof-title").value = p.title;
+        document.getElementById("prof-qual").value = p.qualification;
+        document.getElementById("prof-exp").value = p.experience_years;
+        document.getElementById("prof-lang").value = p.languages;
+        document.getElementById("prof-avail").value = p.is_available ? "true" : "false";
+        document.getElementById("prof-spec").value = p.specialization;
+        document.getElementById("prof-slots").value = (p.available_slots || []).join(", ");
+        document.getElementById("prof-bio").value = p.bio;
+
+        document.getElementById("therapist-bookings").innerHTML = renderBookingsHtml(data.bookings, true);
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    async function saveTherapistProfile() {
+      try {
+        const slots = document.getElementById("prof-slots").value
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        await api("/api/v1/therapists/me/profile", {
+          method: "PUT",
+          body: JSON.stringify({
+            full_name: document.getElementById("prof-name").value,
+            title: document.getElementById("prof-title").value,
+            qualification: document.getElementById("prof-qual").value,
+            experience_years: Number(document.getElementById("prof-exp").value || 0),
+            languages: document.getElementById("prof-lang").value,
+            is_available: document.getElementById("prof-avail").value === "true",
+            specialization: document.getElementById("prof-spec").value,
+            available_slots: slots,
+            bio: document.getElementById("prof-bio").value,
+          }),
+        });
+        showAlert("Therapist profile updated successfully!");
+        loadTherapistDashboard();
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    async function loadMyBookings() {
+      try {
+        const data = await api("/api/v1/bookings");
+        document.getElementById("my-bookings-list").innerHTML = renderBookingsHtml(data.bookings, false);
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    function renderBookingsHtml(bookings, isTherapistView) {
+      if (!bookings.length) return "<p style='color:var(--muted);'>अभी कोई बुकिंग नहीं है।</p>";
+      return bookings.map((b) => {
+        BOOKINGS_BY_ID[b.id] = b;
+        return `
+        <div class="card" style="margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong>#${Number(b.id)} • ${escapeHtml(isTherapistView ? b.client_name : b.therapist_name)}</strong>
+              <div style="font-size:0.88rem; color:var(--muted);">
+                ${escapeHtml(b.session_date)} at ${escapeHtml(b.session_slot)} • Fee: ₹${Number(b.amount_inr)}
+              </div>
+            </div>
+            <div>
+              <span class="badge ${b.payment_status === "paid" ? "badge-paid" : "badge-pending"}">
+                ${escapeHtml(b.payment_status)} / ${escapeHtml(b.booking_status)}
+              </span>
+            </div>
+          </div>
+          ${b.concern_note ? `<p style="margin:6px 0; font-size:0.9rem;">Note: ${escapeHtml(b.concern_note)}</p>` : ""}
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            ${b.payment_status !== "paid" && !isTherapistView ? `<a class="btn" href="/pay/${Number(b.id)}">Pay ₹${Number(b.amount_inr)} Now</a>` : ""}
+            ${b.payment_status === "paid" ? `<button class="btn" onclick="openChatPanel(${Number(b.id)})">Open Chat &amp; Video</button>` : ""}
+            ${isTherapistView && b.booking_status === "confirmed" ? `<button class="btn btn-secondary" onclick="markCompleted(${Number(b.id)})">Mark Completed</button>` : ""}
+          </div>
+        </div>
+      `;
+      }).join("");
+    }
+
+    async function markCompleted(bookingId) {
+      try {
+        await api(`/api/v1/bookings/${bookingId}`, {
+          method: "PATCH",
+          body: JSON.stringify({ booking_status: "completed" }),
+        });
+        showAlert("Session marked completed.");
+        loadTherapistDashboard();
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    async function openChatPanel(bookingId) {
+      activeChatBookingId = bookingId;
+      const booking = BOOKINGS_BY_ID[bookingId] || {};
+      const meetingLink = booking.meeting_link || "";
+      document.getElementById("chat-booking-id").textContent = bookingId;
+      const infoEl = document.getElementById("chat-meeting-info");
+      infoEl.textContent = "";
+      if (meetingLink && /^https?:\/\//i.test(meetingLink)) {
+        infoEl.append("Online Video Room: ");
+        const linkEl = document.createElement("a");
+        linkEl.href = meetingLink;
+        linkEl.target = "_blank";
+        linkEl.rel = "noopener noreferrer";
+        linkEl.textContent = meetingLink;
+        infoEl.appendChild(linkEl);
+      }
+      document.getElementById("chat-panel").classList.remove("hidden");
+      await refreshChatMessages();
+    }
+
+    function closeChatPanel() {
+      activeChatBookingId = null;
+      document.getElementById("chat-panel").classList.add("hidden");
+    }
+
+    async function refreshChatMessages() {
+      if (!activeChatBookingId) return;
+      try {
+        const data = await api(`/api/v1/bookings/${activeChatBookingId}/messages`);
+        const box = document.getElementById("chat-messages");
+        box.innerHTML = data.messages.length
+          ? data.messages.map((m) => `
+              <div class="chat-msg">
+                <strong>${escapeHtml(m.sender_name)}</strong>
+                <span style="font-size:0.78rem; color:var(--muted);">(${escapeHtml(m.sender_role)})</span>:
+                <div>${escapeHtml(m.content)}</div>
+              </div>
+            `).join("")
+          : "<div style='color:var(--muted);'>सेशन चैट शुरू करने के लिए पहला मैसेज भेजें।</div>";
+        box.scrollTop = box.scrollHeight;
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    async function sendChatMessage() {
+      if (!activeChatBookingId) return;
+      const input = document.getElementById("chat-input");
+      if (!input.value.trim()) return;
+      try {
+        await api(`/api/v1/bookings/${activeChatBookingId}/messages`, {
+          method: "POST",
+          body: JSON.stringify({ content: input.value.trim() }),
+        });
+        input.value = "";
+        await refreshChatMessages();
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    refreshNav();
+    loadTherapists();
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: mindcare-100
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: MINDCARE_ENV
+        value: production
+      - key: MINDCARE_SECRET_KEY
+        generateValue: true
+      - key: MINDCARE_PAYMENT_MODE
+        value: demo
+      - key: MINDCARE_DB_PATH
+        value: /tmp/mindcare100.db

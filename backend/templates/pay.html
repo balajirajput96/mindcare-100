@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pay ₹{{ session_price_inr }} — {{ app_name }}</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f8f7;
+      color: #132a27;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #d9e6e4;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+    }
+    h1 { margin-top: 0; color: #0f766e; font-size: 1.45rem; }
+    .price { font-size: 2.2rem; font-weight: 800; color: #0f766e; margin: 12px 0; }
+    .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eef4f3; }
+    .btn {
+      width: 100%;
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+    .btn-back {
+      display: block;
+      text-align: center;
+      margin-top: 12px;
+      color: #0f766e;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .status { margin-top: 14px; padding: 10px; border-radius: 8px; display: none; }
+    .ok { display: block; background: #dcfce7; color: #166534; }
+    .err { display: block; background: #fee2e2; color: #991b1b; }
+  </style>
+  {% if is_razorpay %}
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  {% endif %}
+</head>
+<body>
+  <div class="card">
+    <h1>{{ app_name }} — ₹{{ session_price_inr }} Checkout</h1>
+    <div class="price">₹{{ booking.amount_inr }}</div>
+    <div class="row"><span>Booking ID</span><strong>#{{ booking.id }}</strong></div>
+    <div class="row"><span>Therapist</span><strong>{{ booking.therapist_name }}</strong></div>
+    <div class="row"><span>Date &amp; Slot</span><strong>{{ booking.session_date }} ({{ booking.session_slot }})</strong></div>
+    <div class="row"><span>Order ID</span><strong>{{ booking.payment_order_id }}</strong></div>
+    <div class="row"><span>Status</span><strong id="pay-status">{{ booking.payment_status }}</strong></div>
+
+    {% if booking.payment_status == "paid" %}
+      <div class="status ok">
+        Payment Confirmed! Video Link:
+        <a href="{{ booking.meeting_link }}" target="_blank" rel="noopener noreferrer">{{ booking.meeting_link }}</a>
+      </div>
+    {% else %}
+      <button class="btn" id="pay-btn" onclick="startPayment()">
+        {% if is_razorpay %}
+          Pay ₹{{ session_price_inr }} via Razorpay / UPI
+        {% else %}
+          Complete Demo Payment (₹{{ session_price_inr }})
+        {% endif %}
+      </button>
+    {% endif %}
+
+    <div id="status-box" class="status"></div>
+    <a class="btn-back" href="/">← Back to {{ app_name }}</a>
+  </div>
+
+  <script>
+    const TOKEN_KEY = "mindcare100_token";
+    if (window.location.hash.startsWith("#token=")) {
+      const t = decodeURIComponent(window.location.hash.slice(7));
+      if (t) localStorage.setItem(TOKEN_KEY, t);
+      history.replaceState(null, "", window.location.pathname);
+    }
+
+    async function confirmWithBackend(payload) {
+      const token = localStorage.getItem(TOKEN_KEY) || "";
+      const box = document.getElementById("status-box");
+      if (!token) {
+        box.className = "status err";
+        box.textContent = "Authentication token missing. Please login on the home page first.";
+        return;
+      }
+      const resp = await fetch("/api/v1/bookings/{{ booking.id }}/confirm-payment", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        box.className = "status err";
+        box.textContent = data.detail || "Payment verification failed.";
+        return;
+      }
+      document.getElementById("pay-status").textContent = "paid";
+      const btn = document.getElementById("pay-btn");
+      if (btn) btn.style.display = "none";
+      box.className = "status ok";
+      box.innerHTML = "₹{{ session_price_inr }} Payment Confirmed! Session ready.";
+    }
+
+    function startPayment() {
+      {% if is_razorpay %}
+      const rzp = new Razorpay({
+        key: "{{ razorpay_key_id }}",
+        amount: {{ booking.amount_paise }},
+        currency: "INR",
+        name: "{{ app_name }}",
+        description: "₹{{ session_price_inr }} Therapy Session #{{ booking.id }}",
+        order_id: "{{ booking.payment_order_id }}",
+        handler: function (response) {
+          confirmWithBackend({
+            order_id: response.razorpay_order_id,
+            payment_id: response.razorpay_payment_id,
+            signature: response.razorpay_signature,
+          });
+        },
+      });
+      rzp.open();
+      {% else %}
+      confirmWithBackend({ order_id: "{{ booking.payment_order_id }}" });
+      {% endif %}
+    }
+  </script>
+</body>
+</html>

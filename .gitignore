@@ -1,0 +1,31 @@
+# Byte-compiled / Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment & Secrets
+.env
+*.keystore
+*.jks
+*.pem
+service-account*.json
+
+# Local Database & Runtime Data
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+mobile_app/.session.json
+
+# Buildozer / Android build artifacts
+mobile_app/.buildozer/
+mobile_app/bin/
+.buildozer/
+bin/
+dist/
+build/
