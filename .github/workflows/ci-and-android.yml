@@ -58,6 +58,18 @@ jobs:
           subprocess.run([mgr, f"--sdk_root={sdk}", "--licenses"], input=b"y\n" * 100, check=True)
           subprocess.run([mgr, f"--sdk_root={sdk}", "platform-tools", "platforms;android-34", "build-tools;34.0.0"], input=b"y\n" * 50, check=True)
           PY
+      - name: Prepare patched python-for-android for multi-arch venv
+        run: |
+          git clone --depth 1 -b master https://github.com/kivy/python-for-android.git /tmp/p4a
+          python - << 'PY'
+          from pathlib import Path
+          p = Path("/tmp/p4a/pythonforandroid/build.py")
+          src = p.read_text(encoding="utf-8")
+          target = "shprint(host_python, '-m', 'venv', 'venv')"
+          assert target in src, "Expected venv call not found in p4a build.py"
+          p.write_text(src.replace(target, "shprint(host_python, '-m', 'venv', '--clear', 'venv')", 1), encoding="utf-8")
+          PY
+          printf '\np4a.source_dir = /tmp/p4a\n' >> mobile_app/buildozer.spec
       - name: Build Android release AAB
         working-directory: mobile_app
         run: |
